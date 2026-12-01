@@ -1,9 +1,10 @@
 package ru.mirea.pethotel.backend.service;
 
 //import ru.mirea.project.exception.BusinessRuleException;
+
 import org.springframework.stereotype.Service;
-import ru.mirea.pethotel.backend.domain.Enclosure;
-import ru.mirea.pethotel.backend.domain.EnclosureSize;
+import ru.mirea.pethotel.backend.domain.entity.Enclosure;
+import ru.mirea.pethotel.backend.domain.enums.EnclosureSize;
 import ru.mirea.pethotel.backend.error.BusinessRuleException;
 import ru.mirea.pethotel.backend.error.NotFoundException;
 import ru.mirea.pethotel.backend.repository.BookingRepository;

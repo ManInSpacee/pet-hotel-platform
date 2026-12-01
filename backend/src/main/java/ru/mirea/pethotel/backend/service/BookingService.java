@@ -3,7 +3,12 @@ package ru.mirea.pethotel.backend.service;
 
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
-import ru.mirea.pethotel.backend.domain.*;
+import ru.mirea.pethotel.backend.domain.entity.Booking;
+import ru.mirea.pethotel.backend.domain.entity.Enclosure;
+import ru.mirea.pethotel.backend.domain.entity.Pet;
+import ru.mirea.pethotel.backend.domain.entity.Tariff;
+import ru.mirea.pethotel.backend.domain.enums.BookingStatus;
+import ru.mirea.pethotel.backend.domain.enums.EnclosureSize;
 import ru.mirea.pethotel.backend.error.BusinessRuleException;
 import ru.mirea.pethotel.backend.error.NotFoundException;
 import ru.mirea.pethotel.backend.repository.BookingRepository;

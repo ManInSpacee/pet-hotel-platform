@@ -3,7 +3,7 @@ package ru.mirea.pethotel.backend.controller;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import ru.mirea.pethotel.backend.domain.Booking;
+import ru.mirea.pethotel.backend.domain.entity.Booking;
 import ru.mirea.pethotel.backend.dto.BookingResponse;
 import ru.mirea.pethotel.backend.dto.CreateBookingRequest;
 import ru.mirea.pethotel.backend.dto.UpdateBookingRequest;

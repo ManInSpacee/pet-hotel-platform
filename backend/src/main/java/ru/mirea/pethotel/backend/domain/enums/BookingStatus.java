@@ -1,11 +1,10 @@
-package ru.mirea.pethotel.backend.domain;
+package ru.mirea.pethotel.backend.domain.enums;
 
 public enum BookingStatus {
     PENDING, ACCEPTED, DENIED, CANCELLED, COMPLETED;
 
     public boolean canTransitionTo(BookingStatus target) {
-        switch (this)
-        {
+        switch (this) {
             case PENDING:
                 return target == ACCEPTED || target == DENIED || target == CANCELLED;
             case ACCEPTED:

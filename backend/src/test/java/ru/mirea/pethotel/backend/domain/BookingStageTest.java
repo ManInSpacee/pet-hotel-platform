@@ -2,6 +2,8 @@ package ru.mirea.pethotel.backend.domain;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import ru.mirea.pethotel.backend.domain.enums.BookingStage;
+import ru.mirea.pethotel.backend.domain.enums.BookingStatus;
 
 import java.time.LocalDate;
 

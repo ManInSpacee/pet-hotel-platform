@@ -1,8 +1,8 @@
 package ru.mirea.pethotel.backend.dto;
 
-import ru.mirea.pethotel.backend.domain.Booking;
-import ru.mirea.pethotel.backend.domain.BookingStage;
-import ru.mirea.pethotel.backend.domain.BookingStatus;
+import ru.mirea.pethotel.backend.domain.entity.Booking;
+import ru.mirea.pethotel.backend.domain.enums.BookingStage;
+import ru.mirea.pethotel.backend.domain.enums.BookingStatus;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;

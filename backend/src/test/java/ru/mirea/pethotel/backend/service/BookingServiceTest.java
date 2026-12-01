@@ -7,8 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.transaction.annotation.Transactional;
-import ru.mirea.pethotel.backend.domain.Booking;
-import ru.mirea.pethotel.backend.domain.BookingStatus;
+import ru.mirea.pethotel.backend.domain.entity.Booking;
+import ru.mirea.pethotel.backend.domain.enums.BookingStatus;
 import ru.mirea.pethotel.backend.error.BusinessRuleException;
 import ru.mirea.pethotel.backend.error.NotFoundException;
 
@@ -145,3 +145,4 @@ class BookingServiceTest {
     }
 
 }
+

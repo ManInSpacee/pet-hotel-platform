@@ -6,11 +6,14 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -49,17 +52,38 @@ public class GlobalExceptionHandler {
         return respond(HttpStatus.BAD_REQUEST, "Некорректный формат запроса: проверьте значения полей и формат дат");
     }
 
-    // Например, в пути вместо UUID пришла произвольная строка
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidCredentials() {
+        return respond(HttpStatus.UNAUTHORIZED, "Не удалось выполнить вход");
+    }
+
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException e) {
         return respond(HttpStatus.BAD_REQUEST, "Некорректное значение параметра " + e.getName());
     }
 
-    // Всё непредвиденное: подробности — в лог сервера, клиенту — без стектрейса
+    @ExceptionHandler(UserNameAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponse> handleUsernameExists(UserNameAlreadyExistsException e) {
+        return respond(HttpStatus.CONFLICT, e.getMessage());
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleUnexpected(Exception e) {
         log.error("Необработанная ошибка", e);
         return respond(HttpStatus.INTERNAL_SERVER_ERROR, "Внутренняя ошибка сервера");
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNoResource(NoResourceFoundException e) {
+        return respond(HttpStatus.NOT_FOUND, "Запрашиваемый ресурс не найден");
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleMethodNotSupported(HttpRequestMethodNotSupportedException e) {
+        return ResponseEntity
+                .status(HttpStatus.METHOD_NOT_ALLOWED)
+                .headers(e.getHeaders())
+                .body(ErrorResponse.of(HttpStatus.METHOD_NOT_ALLOWED.value(), "Http-метод не поддерживается для этого адреса"));
     }
 
     private ResponseEntity<ErrorResponse> respond(HttpStatus status, String message) {

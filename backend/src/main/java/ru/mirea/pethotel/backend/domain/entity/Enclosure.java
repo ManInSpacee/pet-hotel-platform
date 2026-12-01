@@ -1,7 +1,8 @@
-package ru.mirea.pethotel.backend.domain;
+package ru.mirea.pethotel.backend.domain.entity;
 
 
 import jakarta.persistence.*;
+import ru.mirea.pethotel.backend.domain.enums.EnclosureSize;
 
 @Entity
 @Table(name = "enclosures")

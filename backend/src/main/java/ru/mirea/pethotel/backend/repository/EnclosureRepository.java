@@ -1,7 +1,7 @@
 package ru.mirea.pethotel.backend.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import ru.mirea.pethotel.backend.domain.Enclosure;
+import ru.mirea.pethotel.backend.domain.entity.Enclosure;
 
 import java.util.Optional;
 

@@ -1,4 +1,4 @@
-package ru.mirea.pethotel.backend.domain;
+package ru.mirea.pethotel.backend.domain.entity;
 
 
 import jakarta.persistence.*;
@@ -27,7 +27,8 @@ public class Owner {
         this.phone = phone;
     }
 
-    public Owner() {}
+    public Owner() {
+    }
 
 
     @Override

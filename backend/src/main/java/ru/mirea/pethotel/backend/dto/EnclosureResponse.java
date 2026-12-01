@@ -1,7 +1,7 @@
 package ru.mirea.pethotel.backend.dto;
 
-import ru.mirea.pethotel.backend.domain.Enclosure;
-import ru.mirea.pethotel.backend.domain.EnclosureSize;
+import ru.mirea.pethotel.backend.domain.entity.Enclosure;
+import ru.mirea.pethotel.backend.domain.enums.EnclosureSize;
 
 public record EnclosureResponse(
         Long id,

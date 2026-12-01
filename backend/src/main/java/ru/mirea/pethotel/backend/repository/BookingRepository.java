@@ -3,8 +3,8 @@ package ru.mirea.pethotel.backend.repository;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import ru.mirea.pethotel.backend.domain.Booking;
-import ru.mirea.pethotel.backend.domain.BookingStatus;
+import ru.mirea.pethotel.backend.domain.entity.Booking;
+import ru.mirea.pethotel.backend.domain.enums.BookingStatus;
 
 import java.time.LocalDate;
 import java.util.List;

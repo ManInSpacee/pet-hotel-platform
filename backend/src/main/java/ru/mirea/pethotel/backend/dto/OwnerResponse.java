@@ -1,6 +1,6 @@
 package ru.mirea.pethotel.backend.dto;
 
-import ru.mirea.pethotel.backend.domain.Owner;
+import ru.mirea.pethotel.backend.domain.entity.Owner;
 
 public record OwnerResponse(
         Long id,

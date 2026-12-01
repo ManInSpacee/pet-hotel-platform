@@ -1,4 +1,4 @@
-package ru.mirea.pethotel.backend.domain;
+package ru.mirea.pethotel.backend.domain.enums;
 
 import java.time.LocalDate;
 

@@ -1,9 +1,10 @@
-package ru.mirea.pethotel.backend.domain;
+package ru.mirea.pethotel.backend.domain.entity;
 
 
 import jakarta.persistence.*;
 import org.hibernate.annotations.Generated;
 import org.hibernate.annotations.UpdateTimestamp;
+import ru.mirea.pethotel.backend.domain.enums.BookingStatus;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;

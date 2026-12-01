@@ -1,14 +1,15 @@
 package ru.mirea.pethotel.backend.service;
 
 import org.springframework.stereotype.Service;
-import ru.mirea.pethotel.backend.domain.Owner;
+import ru.mirea.pethotel.backend.domain.entity.Owner;
+import ru.mirea.pethotel.backend.error.BusinessRuleException;
 import ru.mirea.pethotel.backend.error.NotFoundException;
 import ru.mirea.pethotel.backend.repository.BookingRepository;
 import ru.mirea.pethotel.backend.repository.OwnerRepository;
-import ru.mirea.pethotel.backend.error.BusinessRuleException;
-//import ru.mirea.project.repository.BookingRepository;
 
 import java.util.List;
+
+//import ru.mirea.project.repository.BookingRepository;
 
 @Service
 public class OwnerService {
@@ -104,6 +105,7 @@ public class OwnerService {
 
         return ownerRepo.save(owner);
     }
+
     public void delete(Long ownerId) {
         getById(ownerId);
         if (!bookingRepo.findByPetOwnerId(ownerId).isEmpty()) {
