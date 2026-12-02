@@ -6,6 +6,7 @@ import ru.mirea.pethotel.backend.domain.enums.Species;
 
 public record PetResponse(
         Long id,
+        Long ownerId,
         String ownerName,
         String name,
         Species species,
@@ -14,6 +15,7 @@ public record PetResponse(
     public static PetResponse from(Pet p) {
         return new PetResponse(
                 p.getId(),
+                p.getOwner().getId(),
                 p.getOwner().getFullName(),
                 p.getName(),
                 p.getSpecies(),

@@ -2,6 +2,7 @@ package ru.mirea.pethotel.backend.service;
 
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ru.mirea.pethotel.backend.domain.entity.Owner;
 import ru.mirea.pethotel.backend.domain.entity.Pet;
 import ru.mirea.pethotel.backend.domain.enums.EnclosureSize;
@@ -62,6 +63,7 @@ public class PetService {
                 .orElseThrow(() -> new NotFoundException("Владелец не найден"));
     }
 
+    @Transactional
     public Pet create(Long ownerId, String name, Species species, EnclosureSize size) {
         validatePetData(ownerId, name, species, size);
         Owner owner = findOwner(ownerId);
@@ -80,6 +82,7 @@ public class PetService {
                 .toList();
     }
 
+    @Transactional
     public Pet update(Long petId, Long ownerId, String newName, Species newSpecies, EnclosureSize newSize) {
         validatePetData(ownerId, newName, newSpecies, newSize);
         Owner owner = findOwner(ownerId);
