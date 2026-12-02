@@ -1,6 +1,7 @@
 package ru.mirea.pethotel.backend.service;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ru.mirea.pethotel.backend.domain.entity.Owner;
 import ru.mirea.pethotel.backend.error.BusinessRuleException;
 import ru.mirea.pethotel.backend.error.NotFoundException;
@@ -64,6 +65,7 @@ public class OwnerService {
         validatePhone(phone);
     }
 
+    @Transactional
     public Owner create(String login, String fullName, String phone) {
         validateOwnerData(login, fullName, phone);
         if (ownerRepo.existsByLogin(login)) {
@@ -88,6 +90,7 @@ public class OwnerService {
         return ownerRepo.findAll();
     }
 
+    @Transactional
     public Owner update(Long ownerId, String newLogin, String newFullName, String newPhone) {
         validateOwnerData(newLogin, newFullName, newPhone);
         Owner owner = getById(ownerId);
