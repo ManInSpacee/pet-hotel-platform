@@ -1,0 +1,23 @@
+{
+  "name": "pet-hotel-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --test src/api/client.test.js",
+    "test:ui": "playwright test",
+    "format": "prettier --write src tests *.js"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "prettier": "^3.10.1",
+    "vite": "^7.0.0"
+  }
+}

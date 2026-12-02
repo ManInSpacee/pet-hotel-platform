@@ -53,7 +53,6 @@ public class Booking {
     @Column(name = "comment")
     private String comment;
 
-    //    Колонка тегов из таблицы КОЛЛЕКЦИИ
     @ElementCollection
     @CollectionTable(name = "booking_tags", joinColumns = @JoinColumn(name = "booking_id"))
     @Column(name = "tag_name")
