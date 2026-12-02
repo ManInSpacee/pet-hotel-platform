@@ -29,6 +29,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -116,6 +117,8 @@ class Kr3ApiTest {
 
         result = bulk(id, "ARCHIVE", "");
         assertEquals(400, result.get("errors").get(0).get("status").asInt());
+        assertEquals("Перед архивированием завершите или отмените бронирование",
+                result.get("errors").get(0).get("message").asText());
         assertEquals(1, bulk(id, "CHANGE_STATUS", ",\"status\":\"CANCELLED\"").get("successful").size());
         assertEquals(1, bulk(id, "ARCHIVE", "").get("successful").size());
         assertEquals(1, bulk(id, "RESTORE", "").get("successful").size());
@@ -191,6 +194,45 @@ class Kr3ApiTest {
 
         assertEquals(200, request("GET", "/actuator/health", null, null).getStatus());
         assertTrue(read(request("GET", "/v3/api-docs", null, null), 200).get("paths").has("/api/bookings/bulk"));
+    }
+
+    @Test
+    void ownerFormAcceptsShortNamesAndFormattedPhones() throws Exception {
+        String login = "form" + suffix.replaceAll("[0-9]", "a");
+        String digits = "8999" + ThreadLocalRandom.current().nextInt(1_000_000, 10_000_000);
+        String formatted = "8 (999) " + digits.substring(4, 7) + "-" + digits.substring(7, 9) + "-" + digits.substring(9);
+        String input = """
+                {"login":"%s","fullName":"Ия Ли","phone":"%s"}
+                """.formatted(login, formatted);
+
+        JsonNode owner = read(request("POST", "/api/owners", manager, input), 201);
+        assertEquals("Ия Ли", owner.get("fullName").asText());
+        assertEquals(digits, owner.get("phone").asText());
+        var invalid = request("POST", "/api/owners", manager, input.replace(formatted, "123"));
+        assertEquals(400, invalid.getStatus(), body(invalid));
+        assertTrue(body(invalid).contains("Телефон"));
+    }
+
+    @Test
+    void availabilityExcludesOccupiedAndDisabledEnclosures() throws Exception {
+        Fixture booked = fixture();
+        Fixture vacant = fixture();
+        Fixture disabled = fixture();
+        createBooking(booked, "availability-" + suffix);
+        assertEquals(200, request("PATCH", "/api/enclosures/" + disabled.enclosureId() + "/active", admin,
+                """
+                {"active":false}
+                """).getStatus());
+
+        var options = read(request("GET", "/api/enclosures/available?petId=" + booked.petId()
+                + "&startDate=" + start() + "&endDate=" + start().plusDays(3), manager, null), 200);
+        var ids = new ArrayList<Long>();
+        for (JsonNode option : options) {
+            ids.add(option.get("id").asLong());
+        }
+        assertTrue(ids.contains(vacant.enclosureId()));
+        assertFalse(ids.contains(booked.enclosureId()));
+        assertFalse(ids.contains(disabled.enclosureId()));
     }
 
     private String createUser(UserRole role) {

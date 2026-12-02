@@ -40,27 +40,15 @@ export default function App() {
   if (!ready)
     return (
       <div className="splash">
-        Pet Hotel <span>Подключаемся к отелю…</span>
+        Pet Hotel <span>Загрузка…</span>
       </div>
     );
   if (!user)
     return (
       <div className="login-screen">
-        <div className="login-story">
-          <div className="brand">✳ Pet Hotel</div>
-          <h1>
-            Забота о гостях.
-            <br />
-            Порядок в деталях.
-          </h1>
-          <p>Бронирования, питомцы и команда — в одном пространстве.</p>
-          <div className="pet-art">♧</div>
-          <small>ПРОСТРАНСТВО КОМАНДЫ</small>
-        </div>
-        <div className="login-card">
-          <span className="eyebrow">РАДЫ ВАС ВИДЕТЬ</span>
-          <h2>Вход в систему</h2>
-          <p>Используйте учётную запись сотрудника.</p>
+        <div className="login-card panel">
+          <div className="brand">Pet Hotel</div>
+          <h1>Вход</h1>
           <ErrorMessage error={error} />
           <SubmitForm
             label="Войти →"
@@ -93,7 +81,6 @@ export default function App() {
     <div className="app">
       <aside>
         <div className="brand">✳ Pet Hotel</div>
-        <span className="nav-caption">УПРАВЛЕНИЕ ОТЕЛЕМ</span>
         <nav>
           {navigation
             .filter(
@@ -125,10 +112,6 @@ export default function App() {
         </div>
       </aside>
       <main>
-        <div className="topline">
-          <span>Рабочее пространство</span>
-          <span className="live-dot">Pet Hotel / Команда</span>
-        </div>
         <ErrorMessage error={error} />
         {user.mustChangePassword || page === 'password' ? (
           <section className="panel narrow">

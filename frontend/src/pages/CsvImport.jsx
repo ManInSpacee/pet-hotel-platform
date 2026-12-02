@@ -32,13 +32,12 @@ export default function CsvImport() {
     <>
       <header className="page-header">
         <div>
-          <span className="eyebrow">РАБОТА С ДАННЫМИ</span>
           <h1>Импорт бронирований</h1>
-          <p>Сначала проверка файла, затем применение изменений.</p>
+          <p>Сначала проверьте файл, затем примените изменения.</p>
         </div>
       </header>
       <section className="panel narrow">
-        <h2>1. Выберите файл</h2>
+        <h2>Выберите файл</h2>
         <p>CSV в UTF-8 с разделителем-запятой. Обязательные заголовки:</p>
         <code className="csv-example">
           code,petId,enclosureId,startDate,endDate,specialCare,comment
@@ -83,7 +82,7 @@ export default function CsvImport() {
       </section>
       {result && (
         <section className="panel">
-          <h2>{previewed ? '2. Результат проверки' : 'Результат импорта'}</h2>
+          <h2>{previewed ? 'Результат проверки' : 'Результат импорта'}</h2>
           <p>
             Корректных: {result.validRows} · Ошибок: {result.invalidRows} · Создано:{' '}
             {result.created} · Обновлено: {result.updated}

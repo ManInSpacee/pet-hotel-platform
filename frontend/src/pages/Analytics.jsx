@@ -8,9 +8,8 @@ export default function Analytics() {
     <>
       <header className="page-header">
         <div>
-          <span className="eyebrow">ОБЩАЯ КАРТИНА</span>
           <h1>Обзор отеля</h1>
-          <p>Бронирования в цифрах. Сводка включает архив.</p>
+          <p>Включая архивные бронирования.</p>
         </div>
       </header>
       <ErrorMessage error={error} />

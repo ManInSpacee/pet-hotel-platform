@@ -246,7 +246,7 @@ public class BookingService {
         }
 
         if (booking.getStatus() == BookingStatus.PENDING || booking.getStatus() == BookingStatus.ACCEPTED) {
-            throw new BusinessRuleException("Перед бронированием необходимо завершить или отменить бронирование");
+            throw new BusinessRuleException("Перед архивированием завершите или отмените бронирование");
         }
 
         booking.setArchived(true);
