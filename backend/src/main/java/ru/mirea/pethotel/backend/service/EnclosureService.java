@@ -2,6 +2,7 @@ package ru.mirea.pethotel.backend.service;
 
 //import ru.mirea.project.exception.BusinessRuleException;
 
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 import ru.mirea.pethotel.backend.domain.entity.Enclosure;
 import ru.mirea.pethotel.backend.domain.enums.EnclosureSize;
@@ -35,6 +36,7 @@ public class EnclosureService {
         }
     }
 
+    @Transactional
     public Enclosure create(int number, EnclosureSize size) {
         validateData(number, size);
         if (enclosureRepo.findByNumber(number).isPresent()) {
@@ -44,6 +46,7 @@ public class EnclosureService {
         return enclosureRepo.save(new Enclosure(number, size));
     }
 
+    @Transactional
     public Enclosure update(Long enclosureId, int newNumber, EnclosureSize newSize) {
         validateData(newNumber, newSize);
         Enclosure enclosure = enclosureRepo.findById(enclosureId).orElseThrow(() -> new NotFoundException("Вольер с id " + enclosureId + " не найден"));
@@ -56,6 +59,13 @@ public class EnclosureService {
         enclosure.setSize(newSize);
 
 
+        return enclosureRepo.save(enclosure);
+    }
+
+    @Transactional
+    public Enclosure changeActivity(Long id, Boolean active) {
+        Enclosure enclosure = getById(id);
+        enclosure.setActive(active);
         return enclosureRepo.save(enclosure);
     }
 

@@ -1,10 +1,12 @@
 package ru.mirea.pethotel.backend.controller;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import ru.mirea.pethotel.backend.dto.ChangeEnclosureActivityRequest;
+import ru.mirea.pethotel.backend.dto.CreateEnclosureRequest;
 import ru.mirea.pethotel.backend.dto.EnclosureResponse;
+import ru.mirea.pethotel.backend.dto.UpdateEnclosureRequest;
 import ru.mirea.pethotel.backend.service.EnclosureService;
 
 import java.util.List;
@@ -27,4 +29,21 @@ class EnclosureController {
     public EnclosureResponse getEnclosureById(@PathVariable Long id) {
         return EnclosureResponse.from(enclosureService.getById(id));
     }
+
+    @PostMapping(consumes = "application/json", produces = "application/json")
+    @ResponseStatus(HttpStatus.CREATED)
+    public EnclosureResponse createEnclosure(@Valid @RequestBody CreateEnclosureRequest request) {
+        return EnclosureResponse.from(enclosureService.create(request.number(), request.size()));
+    }
+
+    @PutMapping(value = "/{id}")
+    public EnclosureResponse updateEnslosureById( @PathVariable Long id, @Valid @RequestBody UpdateEnclosureRequest request){
+        return EnclosureResponse.from(enclosureService.update(id, request.number(), request.size()));
+    }
+
+    @PatchMapping(value = "/{id}/active")
+    public EnclosureResponse changeEnclosureActivity(@PathVariable Long id, @Valid @RequestBody ChangeEnclosureActivityRequest request){
+        return EnclosureResponse.from(enclosureService.changeActivity(id, request.active()));
+    }
+
 }
