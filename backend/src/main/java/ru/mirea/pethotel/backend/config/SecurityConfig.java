@@ -65,9 +65,13 @@ public class SecurityConfig {
                         "/api/pets", "/api/pets/**"
                 ).hasAnyRole("VIEWER", "MANAGER", "ADMIN")
                 .requestMatchers("/api/enclosures", "/api/enclosures/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/bookings/{id}/permanent").hasAnyRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/bookings/{id}").hasAnyRole("MANAGER", "ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/bookings/{id}/restore").hasAnyRole("MANAGER", "ADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/bookings", "/api/bookings/**").hasAnyRole("ADMIN", "MANAGER")
                 .requestMatchers(HttpMethod.PUT, "/api/bookings", "/api/bookings/**").hasAnyRole("ADMIN", "MANAGER")
-                .requestMatchers(HttpMethod.DELETE, "/api/bookings", "/api/bookings/**").hasAnyRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/bookings/{id}/status").hasAnyRole("ADMIN", "MANAGER")
+                .requestMatchers("/api/owners", "/api/owners/**", "/api/pets", "/api/pets/**").hasAnyRole("ADMIN", "MANAGER")
                 .anyRequest().authenticated()
         );
         http.csrf(csrf -> csrf.csrfTokenRepository(new CookieCsrfTokenRepository())

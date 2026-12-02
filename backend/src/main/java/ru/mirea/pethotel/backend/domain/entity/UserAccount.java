@@ -18,6 +18,12 @@ public class UserAccount {
     @Column(name = "username", nullable = false, unique = true, length = 20)
     private String username;
 
+    @Column(name = "display_name", nullable = false, length = 100)
+    private String displayName;
+
+    public String getDisplayName() { return displayName; }
+    public void setDisplayName(String displayName) { this.displayName = displayName; }
+
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
 
@@ -100,6 +106,7 @@ public class UserAccount {
 
     public UserAccount(String username, String passwordHash, UserRole role, boolean enabled, boolean mustChangePassword) {
         this.username = username;
+        this.displayName = username;
         this.passwordHash = passwordHash;
         this.role = role;
         this.enabled = enabled;

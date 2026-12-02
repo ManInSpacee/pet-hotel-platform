@@ -1,15 +1,15 @@
 package ru.mirea.pethotel.backend.controller;
 
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import ru.mirea.pethotel.backend.domain.entity.Booking;
-import ru.mirea.pethotel.backend.dto.BookingResponse;
-import ru.mirea.pethotel.backend.dto.CreateBookingRequest;
-import ru.mirea.pethotel.backend.dto.UpdateBookingRequest;
+import ru.mirea.pethotel.backend.dto.*;
 import ru.mirea.pethotel.backend.service.BookingService;
 
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -22,9 +22,14 @@ class BookingController {
         this.bookingService = bookingService;
     }
 
-    @GetMapping()
-    public List<BookingResponse> getAllBookings() {
-        return bookingService.getAll().stream().map(BookingResponse::from).toList();
+    @GetMapping
+    public Page<BookingResponse> getAllBookings(
+            @Valid @ModelAttribute BookingFilter filter,
+            @PageableDefault(size = 20, sort = "startDate") Pageable pageable
+    ) {
+        return bookingService.getPage(filter, pageable)
+                .map(BookingResponse::from);
+
     }
 
     @GetMapping("/{id}")
@@ -59,9 +64,33 @@ class BookingController {
         return BookingResponse.from(booking);
     }
 
+    @PatchMapping(("/{id}/status"))
+    public BookingResponse updateStatus(@PathVariable UUID id, @Valid @RequestBody ChangeBookingStatusRequest request) {
+        return BookingResponse.from(bookingService.changeStatus(id, request.status(), request.version()));
+    }
+
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @DeleteMapping("/{id}")
-    public void deleteBooking(@PathVariable UUID id) {
-        bookingService.delete(id);
+    public void archiveBooking(@PathVariable UUID id) {
+        bookingService.archive(id);
     }
+
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @DeleteMapping("/{id}/permanent")
+    public void deleteBookingPermanently(@PathVariable UUID id) {
+        bookingService.deletePermanently(id);
+    }
+
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PostMapping("/{id}/restore")
+    public void restoreBooking(@PathVariable UUID id) {
+        bookingService.restore(id);
+    }
+
+    @PutMapping("/{id}/tags")
+    public BookingResponse updateTags(@PathVariable UUID id,
+            @Valid @RequestBody UpdateBookingTagsRequest request) {
+        return BookingResponse.from(bookingService.updateTags(id, request.tags(), request.version()));
+    }
+
 }
