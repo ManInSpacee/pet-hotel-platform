@@ -37,7 +37,10 @@ public class PasswordChangeRequiredFilter extends OncePerRequestFilter {
         String method = request.getMethod();
         boolean allowed = ("GET".equals(method) && "/api/auth/me".equals(path)
                 || "POST".equals(method) && "/api/auth/login".equals(path)
-                || "POST".equals(method) && "/api/auth/change-password".equals(path));
+                || "POST".equals(method) && "/api/auth/change-password".equals(path)
+                || "GET".equals(method) && "/api/auth/csrf".equals(path)
+                || "POST".equals(method) && "/api/auth/refresh".equals(path)
+                || "POST".equals(method) && "/api/auth/logout".equals(path));
         if (allowed) {
             filterChain.doFilter(request, response);
             return;

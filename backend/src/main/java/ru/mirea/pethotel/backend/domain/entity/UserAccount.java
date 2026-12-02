@@ -4,6 +4,7 @@ package ru.mirea.pethotel.backend.domain.entity;
 import jakarta.persistence.*;
 import ru.mirea.pethotel.backend.domain.enums.UserRole;
 
+import java.time.Instant;
 import java.util.UUID;
 
 @Entity
@@ -29,6 +30,28 @@ public class UserAccount {
 
     @Column(name = "must_change_password", nullable = false)
     private boolean mustChangePassword;
+
+    @Column(name = "failed_login_attempts", nullable = false)
+    private int failedLoginAttempts;
+
+    public void setFailedLoginAttempts(int failedLoginAttempts) {
+        this.failedLoginAttempts = failedLoginAttempts;
+    }
+
+    public void setLockedUntil(Instant lockedUntil) {
+        this.lockedUntil = lockedUntil;
+    }
+
+    public Instant getLockedUntil() {
+        return lockedUntil;
+    }
+
+    public int getFailedLoginAttempts() {
+        return failedLoginAttempts;
+    }
+
+    @Column(name = "locked_until")
+    private Instant lockedUntil;
 
     public UUID getId() {
         return id;

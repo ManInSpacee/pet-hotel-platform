@@ -12,8 +12,11 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import ru.mirea.pethotel.backend.security.*;
 import tools.jackson.databind.json.JsonMapper;
+
+import java.util.Set;
 
 @Configuration
 public class SecurityConfig {
@@ -40,11 +43,18 @@ public class SecurityConfig {
     ) throws Exception {
         JwtAuthenticationFilter jwtFilter = new JwtAuthenticationFilter(jwtService, userDetailsService, entryPoint);
 
-        http.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
-        http.exceptionHandling(errors -> errors.authenticationEntryPoint(entryPoint));
+        http.setSharedObject(
+                SessionCreationPolicy.class,
+                SessionCreationPolicy.STATELESS
+        );
+
+        http.sessionManagement(session -> session
+                .requireExplicitAuthenticationStrategy(true));
+        http.exceptionHandling(errors -> errors.authenticationEntryPoint(entryPoint).accessDeniedHandler(deniedHandler));
         http.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
         http.authorizeHttpRequests(access -> access
-                .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/auth/csrf").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/refresh", "/api/auth/logout").permitAll()
                 .requestMatchers("/api/auth/**").authenticated()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers(
@@ -60,8 +70,14 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.DELETE, "/api/bookings", "/api/bookings/**").hasAnyRole("ADMIN")
                 .anyRequest().authenticated()
         );
-        http.exceptionHandling(errors -> errors.authenticationEntryPoint(entryPoint).accessDeniedHandler(deniedHandler));
-        http.csrf(csrf -> csrf.disable());
+        http.csrf(csrf -> csrf.csrfTokenRepository(new CookieCsrfTokenRepository())
+                .requireCsrfProtectionMatcher(request -> "POST".equals(request.getMethod()) && Set.of(
+                                "/api/auth/login",
+                                "/api/auth/refresh",
+                                "/api/auth/logout"
+                        ).contains(request.getServletPath())
+                )
+        );
         http.addFilterAfter(new PasswordChangeRequiredFilter(jsonMapper), JwtAuthenticationFilter.class);
 
         return http.build();

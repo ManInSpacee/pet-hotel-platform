@@ -17,11 +17,14 @@ public class UserAccountService {
     private final PasswordEncoder passwordEncoder;
     private final UserAccountRepository userAccountRepo;
     private final PasswordPolicy passwordPolicy;
+    private final RefreshSessionService refreshSessionService;
 
-    public UserAccountService(PasswordEncoder passwordEncoder, UserAccountRepository userAccountRepo, PasswordPolicy passwordPolicy) {
+    public UserAccountService(PasswordEncoder passwordEncoder, UserAccountRepository userAccountRepo, PasswordPolicy passwordPolicy, RefreshSessionService refreshSessionService) {
         this.passwordEncoder = passwordEncoder;
         this.userAccountRepo = userAccountRepo;
         this.passwordPolicy = passwordPolicy;
+        this.refreshSessionService = refreshSessionService;
+
     }
 
     public UserAccount createUser(String username, String rawPassword, UserRole role) {
@@ -48,6 +51,7 @@ public class UserAccountService {
         passwordPolicy.validate(newPassword);
         user.setPasswordHash(passwordEncoder.encode(newPassword));
         user.setMustChangePassword(false);
+        refreshSessionService.revokeAllSessions(user.getId());
     }
 
 }
