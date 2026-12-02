@@ -1,16 +1,42 @@
 import React, { useEffect, useRef, useState } from 'react';
 
+const fieldLabels = { phone: 'Телефон', fullName: 'Имя и фамилия', login: 'Логин' };
+
+export function Alert({ notice, error = false, children }) {
+  const [dismissed, setDismissed] = useState(null);
+  useEffect(() => {
+    if (!notice) return;
+    const timeout = setTimeout(() => setDismissed(notice), 8000);
+    return () => clearTimeout(timeout);
+  }, [notice]);
+
+  if (!notice || dismissed === notice) return null;
+  return (
+    <div className={error ? 'alert error' : 'alert'} role={error ? 'alert' : 'status'}>
+      <button
+        type="button"
+        className="alert-dismiss"
+        aria-label="Закрыть сообщение"
+        onClick={() => setDismissed(notice)}
+      >
+        ×
+      </button>
+      {children}
+    </div>
+  );
+}
+
 export function ErrorMessage({ error }) {
   if (!error) return null;
   return (
-    <div className="alert error" role="alert">
+    <Alert notice={error} error>
       {error.message}
       {Object.entries(error.fields || {}).map(([name, message]) => (
         <div key={name}>
-          {name}: {message}
+          {fieldLabels[name] || name}: {message}
         </div>
       ))}
-    </div>
+    </Alert>
   );
 }
 export function Field({ label, children }) {
@@ -70,7 +96,12 @@ export function SubmitForm({ onSubmit, children, label = 'Сохранить' })
     }
   }
   return (
-    <form onSubmit={submit}>
+    <form
+      onSubmit={submit}
+      onChange={() => {
+        if (error) setError(null);
+      }}
+    >
       <fieldset disabled={busy}>{children}</fieldset>
       <ErrorMessage error={error} />
       <footer>

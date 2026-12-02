@@ -35,49 +35,37 @@ public class OwnerService {
         }
     }
 
-    public void validateFullName(String fullName) {
-        if (fullName == null || fullName.isBlank()) {
-            throw new BusinessRuleException("Имя владельца не может быть пустым");
+    private String normalizeFullName(String fullName) {
+        String name = fullName == null ? "" : fullName.replaceAll("\\p{Zs}+", " ").strip();
+        if (name.length() > 50) {
+            throw new BusinessRuleException("Имя, фамилия и отчество должны занимать до 50 символов");
         }
-        if (fullName.length() < 10) {
-            throw new BusinessRuleException(
-                    "Имя владельца должно содержать минимум 10 символов");
+        if (!name.matches("\\p{L}+(?: \\p{L}+){1,2}")) {
+            throw new BusinessRuleException("Укажите имя и фамилию буквами. Отчество можно добавить третьим словом");
         }
-        if (fullName.length() > 50) {
-            throw new BusinessRuleException("Имя не может быть длиннее 50 символов");
-        }
-        if (!fullName.matches("\\p{L}+(?: \\p{L}+)*")) {
-            throw new BusinessRuleException(
-                    "Имя владельца должно содержать только буквы и пробелы между словами");
-        }
+        return name;
     }
 
-    public void validatePhone(String phone) {
-        if (phone == null || phone.isBlank()) {
-            throw new BusinessRuleException("Телефон не может быть пустым");
+    private String normalizePhone(String phone) {
+        String compact = phone == null ? "" : phone.replaceAll("[\\p{Zs}()\\-]", "");
+        if (!compact.matches("\\+?[0-9]{11,20}")) {
+            throw new BusinessRuleException("Телефон должен содержать от 11 до 20 цифр. Например, 8 999 123-45-67");
         }
-        if (!phone.matches("\\+?[0-9]{11,20}")) {
-            throw new BusinessRuleException(
-                    "Телефон должен содержать от 11 до 20 цифр, знак + допускается только в начале");
-        }
-    }
-
-    private void validateOwnerData(String login, String fullName, String phone) {
-        validateLogin(login);
-        validateFullName(fullName);
-        validatePhone(phone);
+        return compact.startsWith("+") ? compact.substring(1) : compact;
     }
 
     @Transactional
     public Owner create(String login, String fullName, String phone) {
-        validateOwnerData(login, fullName, phone);
+        validateLogin(login);
+        String name = normalizeFullName(fullName);
+        String digits = normalizePhone(phone);
         if (ownerRepo.existsByLogin(login)) {
             throw new BusinessRuleException("Владелец с таким логином уже существует");
         }
-        if (ownerRepo.existsByPhone(phone)) {
+        if (ownerRepo.existsByPhone(digits) || ownerRepo.existsByPhone("+" + digits)) {
             throw new BusinessRuleException("Владелец с таким телефоном уже существует");
         }
-        Owner owner = new Owner(login, fullName, phone);
+        Owner owner = new Owner(login, name, digits);
         var saved = ownerRepo.save(owner);
         audit.record("CREATE", "OWNER", saved.getId(), "Создан владелец питомца");
         return saved;
@@ -88,7 +76,10 @@ public class OwnerService {
     }
 
     public Owner getByPhone(String phone) {
-        return ownerRepo.findByPhone(phone).orElseThrow(() -> new NotFoundException("Владелец не найден"));
+        String digits = normalizePhone(phone);
+        return ownerRepo.findByPhone(digits)
+                .or(() -> ownerRepo.findByPhone("+" + digits))
+                .orElseThrow(() -> new NotFoundException("Владелец не найден"));
     }
 
     public List<Owner> getAll() {
@@ -97,19 +88,21 @@ public class OwnerService {
 
     @Transactional
     public Owner update(Long ownerId, String newLogin, String newFullName, String newPhone) {
-        validateOwnerData(newLogin, newFullName, newPhone);
+        validateLogin(newLogin);
+        String name = normalizeFullName(newFullName);
+        String digits = normalizePhone(newPhone);
         Owner owner = getById(ownerId);
 
         if (ownerRepo.existsByLoginAndIdNot(newLogin, ownerId)) {
             throw new BusinessRuleException("Владелец с таким логином уже существует");
         }
-        if (ownerRepo.existsByPhoneAndIdNot(newPhone, ownerId)) {
+        if (ownerRepo.existsByPhoneAndIdNot(digits, ownerId) || ownerRepo.existsByPhoneAndIdNot("+" + digits, ownerId)) {
             throw new BusinessRuleException("Владелец с таким телефоном уже существует");
         }
 
-        owner.setFullName(newFullName);
+        owner.setFullName(name);
         owner.setLogin(newLogin);
-        owner.setPhone(newPhone);
+        owner.setPhone(digits);
 
         var saved = ownerRepo.save(owner);
         audit.record("UPDATE", "OWNER", ownerId, "Изменены данные владельца");

@@ -1,9 +1,15 @@
-import { defineConfig } from 'vite';
+import { fileURLToPath } from 'node:url';
+import { defineConfig, loadEnv } from 'vite';
 
-export default defineConfig({
-  server: {
-    port: 5173,
-    strictPort: true,
-    proxy: { '/api': 'http://localhost:8080' },
-  },
+const projectRoot = fileURLToPath(new URL('../', import.meta.url));
+
+export default defineConfig(({ mode }) => {
+  const { BACKEND_PORT = '8080' } = loadEnv(mode, projectRoot, 'BACKEND_PORT');
+  return {
+    server: {
+      port: 5173,
+      strictPort: true,
+      proxy: { '/api': 'http://127.0.0.1:' + BACKEND_PORT },
+    },
+  };
 });

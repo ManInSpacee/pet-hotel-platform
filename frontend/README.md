@@ -2,7 +2,7 @@
 
 ## Запуск
 
-Требуется Node.js 22.12+ (или 24). Backend должен работать на порту 8080.
+Полный запуск описан в [корневой инструкции](../README.md). Для отдельного dev-сервера нужен Node.js 22.12+ (или 24) и запущенный backend.
 
 ```sh
 cd frontend
@@ -10,7 +10,7 @@ npm ci
 npm run dev
 ```
 
-Откройте http://localhost:5173. Vite проксирует `/api` на backend, поэтому браузер работает с одним origin. Вход — существующей учётной записью сотрудника. Демонстрационных паролей в клиенте нет.
+Откройте http://localhost:5173. Vite проксирует `/api` на localhost по `BACKEND_PORT` из корневого `.env`, по умолчанию `8080`. В Compose тот же путь проксирует Nginx, а интерфейс по умолчанию открывается на http://localhost:3000. Вход выполните учётной записью сотрудника.
 
 ```sh
 npm run build
@@ -23,9 +23,9 @@ npm test
 
 - `src/App.jsx` — вход, текущий пользователь, меню и смена пароля.
 - `src/api/client.js` — fetch, CSRF, access-токен в памяти, общий refresh для параллельных запросов.
-- `src/pages/Bookings.jsx` — фильтры, таблица, создание и массовые операции.
-- `src/pages/BookingDetails.jsx` — карточка, редактирование, статусы, теги и заметки.
-- `src/pages/Directory.jsx` — небольшие формы владельцев, питомцев, вольеров и сотрудников.
+- `src/pages/Bookings.jsx` — список, выбор записей и открытие форм. Фильтры, создание и массовая операция вынесены в отдельные компоненты.
+- `src/pages/BookingDetails.jsx` — карточка, редактирование, статусы и теги. `BookingNotes.jsx` отвечает за заметки.
+- `src/pages/Directory.jsx` — страницы справочников, `DirectoryTable.jsx` — таблица, `DirectoryEditForm.jsx` — формы.
 - `src/pages/CsvImport.jsx` — preview и применение CSV.
 - `src/pages/Analytics.jsx`, `Audit.jsx` — сводка и журнал.
 - `src/components/UI.jsx` — поля, модальное окно, состояние загрузки, ошибки и страницы.

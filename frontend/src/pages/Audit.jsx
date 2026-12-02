@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { api, query } from '../api/client';
 import { useLoad, ErrorMessage, Field, Pagination, Empty } from '../components/UI';
+const defaultFilters = { sort: 'occurredAt,desc' };
+
 export default function Audit() {
-  const [filters, setFilters] = useState({ sort: 'occurredAt,desc' });
+  const [filters, setFilters] = useState(defaultFilters);
   const [page, setPage] = useState(0);
   const state = useLoad(
     () => api(`/admin/audit?${query({ ...filters, page, size: 20 })}`),
@@ -11,14 +13,14 @@ export default function Audit() {
   return (
     <>
       <header className="page-header">
-        <div>
-          <span className="eyebrow">АДМИНИСТРИРОВАНИЕ</span>
-          <h1>Журнал событий</h1>
-          <p>История входов и изменений в системе.</p>
-        </div>
+        <h1>Журнал событий</h1>
       </header>
       <form
         className="panel filters"
+        onReset={() => {
+          setFilters(defaultFilters);
+          setPage(0);
+        }}
         onSubmit={(event) => {
           event.preventDefault();
           setFilters(Object.fromEntries(new FormData(event.currentTarget)));
@@ -39,7 +41,10 @@ export default function Audit() {
             <option value="eventType,asc">По событию</option>
           </select>
         </Field>
-        <button className="primary">Найти</button>
+        <div className="actions">
+          <button className="primary">Найти</button>
+          <button type="reset">Сбросить фильтры</button>
+        </div>
       </form>
       <ErrorMessage error={state.error} />
       <section className="panel">

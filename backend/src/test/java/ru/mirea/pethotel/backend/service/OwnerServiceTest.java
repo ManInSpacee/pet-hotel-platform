@@ -32,11 +32,11 @@ class OwnerServiceTest {
     void createsOwnerWithAvailableLoginAndPhone() {
         when(ownerRepo.save(any(Owner.class))).thenAnswer(call -> call.getArgument(0));
 
-        Owner result = service.create(LOGIN, FULL_NAME, PHONE);
+        Owner result = service.create(LOGIN, "Ия Ли", "+7 (999) 123-45-67");
 
         assertEquals(LOGIN, result.getLogin());
-        assertEquals(FULL_NAME, result.getFullName());
-        assertEquals(PHONE, result.getPhone());
+        assertEquals("Ия Ли", result.getFullName());
+        assertEquals(PHONE.substring(1), result.getPhone());
         verify(ownerRepo).save(result);
     }
 
@@ -68,7 +68,7 @@ class OwnerServiceTest {
         assertSame(owner, result);
         assertEquals(LOGIN, result.getLogin());
         assertEquals(newFullName, result.getFullName());
-        assertEquals(PHONE, result.getPhone());
+        assertEquals(PHONE.substring(1), result.getPhone());
         verify(ownerRepo).existsByLoginAndIdNot(LOGIN, OWNER_ID);
         verify(ownerRepo).existsByPhoneAndIdNot(PHONE, OWNER_ID);
         verify(ownerRepo).save(owner);
