@@ -29,7 +29,7 @@ public class EnclosureServiceTest {
     void enclosureOff(){
         var bookingRepo = mock(BookingRepository.class);
         var enclosureRepo = mock(EnclosureRepository.class);
-        var service = new EnclosureService(bookingRepo, enclosureRepo);
+        var service = new EnclosureService(bookingRepo, enclosureRepo, mock(AuditService.class));
 
         when(enclosureRepo.findById(1L)).thenReturn(Optional.of(enclosure));
         when(enclosureRepo.save(enclosure)).thenReturn(enclosure);
@@ -42,7 +42,7 @@ public class EnclosureServiceTest {
     void changeActivityThrowsWhenEnclosureDoesNotExist() {
         var bookingRepo = mock(BookingRepository.class);
         var enclosureRepo = mock(EnclosureRepository.class);
-        var service = new EnclosureService(bookingRepo, enclosureRepo);
+        var service = new EnclosureService(bookingRepo, enclosureRepo, mock(AuditService.class));
 
         when(enclosureRepo.findById(999L)).thenReturn(Optional.empty());
 
@@ -54,7 +54,7 @@ public class EnclosureServiceTest {
     void updateThrowsWhenNumberBelongsToAnotherEnclosure() {
         var bookingRepo = mock(BookingRepository.class);
         var enclosureRepo = mock(EnclosureRepository.class);
-        var service = new EnclosureService(bookingRepo, enclosureRepo);
+        var service = new EnclosureService(bookingRepo, enclosureRepo, mock(AuditService.class));
         var otherEnclosure = mock(Enclosure.class);
 
         when(otherEnclosure.getId()).thenReturn(2L);

@@ -20,14 +20,16 @@ public class AdminUserService {
     private final RefreshSessionService sessions;
     private final PasswordPolicy policy;
     private final PasswordEncoder encoder;
+    private final AuditService audit;
 
     public AdminUserService(UserAccountRepository users, UserAccountService accounts,
-            RefreshSessionService sessions, PasswordPolicy policy, PasswordEncoder encoder) {
+            RefreshSessionService sessions, PasswordPolicy policy, PasswordEncoder encoder, AuditService audit) {
         this.users = users;
         this.accounts = accounts;
         this.sessions = sessions;
         this.policy = policy;
         this.encoder = encoder;
+        this.audit = audit;
     }
 
     @Transactional(readOnly = true)
@@ -63,6 +65,7 @@ public class AdminUserService {
         user.setRole(request.role());
         user.setEnabled(request.enabled());
         if (accessChanged) sessions.revokeAllSessions(id);
+        audit.record("UPDATE", "USER", id, "Изменена учётная запись");
         return AdminUserResponse.from(user);
     }
 
@@ -75,6 +78,7 @@ public class AdminUserService {
         user.setFailedLoginAttempts(0);
         user.setLockedUntil(null);
         sessions.revokeAllSessions(id);
+        audit.record("RESET_PASSWORD", "USER", id, "Сброшен пароль учётной записи");
     }
 
     private UserAccount getForUpdate(UUID id) {

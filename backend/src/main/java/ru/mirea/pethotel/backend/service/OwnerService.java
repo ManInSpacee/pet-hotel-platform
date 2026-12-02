@@ -17,9 +17,12 @@ public class OwnerService {
     private final OwnerRepository ownerRepo;
     private final BookingRepository bookingRepo;
 
-    public OwnerService(OwnerRepository ownerRepo, BookingRepository bookingRepo) {
+    private final AuditService audit;
+
+    public OwnerService(OwnerRepository ownerRepo, BookingRepository bookingRepo, AuditService audit) {
         this.ownerRepo = ownerRepo;
         this.bookingRepo = bookingRepo;
+        this.audit = audit;
     }
 
     public void validateLogin(String login) {
@@ -75,7 +78,9 @@ public class OwnerService {
             throw new BusinessRuleException("Владелец с таким телефоном уже существует");
         }
         Owner owner = new Owner(login, fullName, phone);
-        return ownerRepo.save(owner);
+        var saved = ownerRepo.save(owner);
+        audit.record("CREATE", "OWNER", saved.getId(), "Создан владелец питомца");
+        return saved;
     }
 
     public Owner getById(Long ownerId) {
@@ -106,7 +111,9 @@ public class OwnerService {
         owner.setLogin(newLogin);
         owner.setPhone(newPhone);
 
-        return ownerRepo.save(owner);
+        var saved = ownerRepo.save(owner);
+        audit.record("UPDATE", "OWNER", ownerId, "Изменены данные владельца");
+        return saved;
     }
 
     public void delete(Long ownerId) {

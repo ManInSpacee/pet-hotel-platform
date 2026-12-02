@@ -44,6 +44,10 @@ public class AccountUserDetails implements UserDetails {
         return passwordHash;
     }
 
+    public UUID getId() {
+        return id;
+    }
+
     public UserRole getRole() {
         return role;
     }

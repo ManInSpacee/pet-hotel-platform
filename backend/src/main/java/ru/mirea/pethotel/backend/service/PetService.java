@@ -21,10 +21,13 @@ public class PetService {
     private final OwnerRepository ownerRepo;
     private final BookingRepository bookingRepo;
 
-    public PetService(PetRepository petRepo, OwnerRepository ownerRepo, BookingRepository bookingRepo) {
+    private final AuditService audit;
+
+    public PetService(PetRepository petRepo, OwnerRepository ownerRepo, BookingRepository bookingRepo, AuditService audit) {
         this.petRepo = petRepo;
         this.ownerRepo = ownerRepo;
         this.bookingRepo = bookingRepo;
+        this.audit = audit;
     }
 
     private void validatePetData(Long ownerId, String name, Species species, EnclosureSize size) {
@@ -68,7 +71,9 @@ public class PetService {
         validatePetData(ownerId, name, species, size);
         Owner owner = findOwner(ownerId);
         Pet pet = new Pet(owner, name, species, size);
-        return petRepo.save(pet);
+        var saved = petRepo.save(pet);
+        audit.record("CREATE", "PET", saved.getId(), "Создан питомец");
+        return saved;
     }
 
     public List<Pet> getAll() {
@@ -93,7 +98,9 @@ public class PetService {
         pet.setSpecies(newSpecies);
         pet.setSize(newSize);
 
-        return petRepo.save(pet);
+        var saved = petRepo.save(pet);
+        audit.record("UPDATE", "PET", petId, "Изменены данные питомца");
+        return saved;
     }
 
     public void delete(Long petId) {

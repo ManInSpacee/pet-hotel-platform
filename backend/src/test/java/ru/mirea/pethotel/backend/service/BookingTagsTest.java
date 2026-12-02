@@ -10,7 +10,7 @@ import static org.mockito.Mockito.*;
 class BookingTagsTest {
     final BookingRepository repo = mock(BookingRepository.class);
     final BookingService service = new BookingService(repo, mock(EnclosureRepository.class),
-        mock(PetRepository.class), mock(TariffRepository.class));
+        mock(PetRepository.class), mock(TariffRepository.class), mock(AuditService.class));
     final UUID id = UUID.randomUUID();
     final Booking booking = mock(Booking.class);
     @Test void staleVersionDoesNotChangeTags() {

@@ -32,7 +32,7 @@ class PetServiceTest {
     private final Owner owner = new Owner("ivan", "Ivan Petrov", "+79991234567");
     private final OwnerRepository ownerRepo = mock(OwnerRepository.class);
     private final PetRepository petRepo = mock(PetRepository.class);
-    private final PetService service = new PetService(petRepo, ownerRepo, mock(BookingRepository.class));
+    private final PetService service = new PetService(petRepo, ownerRepo, mock(BookingRepository.class), mock(AuditService.class));
 
     @Test
     void createsPetForExistingOwner() {
