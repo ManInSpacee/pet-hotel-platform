@@ -1,5 +1,6 @@
 package ru.mirea.pethotel.backend.controller;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
@@ -27,6 +28,7 @@ class AuthController {
         this.userAccountService = userAccountService;
     }
 
+    @SecurityRequirements
     @PostMapping("/login")
     public LoginResponse login(@Valid @RequestBody LoginRequest body, HttpServletResponse response) {
         AuthResult result = authService.login(body.username(), body.password());
@@ -65,6 +67,7 @@ class AuthController {
     }
 
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @SecurityRequirements
     @PostMapping("/logout")
     public void logout(@CookieValue(name = "refresh_token", required = false) String rawToken, HttpServletResponse response) {
         authService.logout(rawToken);
@@ -78,6 +81,7 @@ class AuthController {
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
 
+    @SecurityRequirements
     @PostMapping("/refresh")
     public LoginResponse refresh(@CookieValue(name = "refresh_token", required = false) String rawToken, HttpServletResponse response) {
         AuthResult result = authService.refresh(rawToken);
@@ -92,6 +96,7 @@ class AuthController {
         return new LoginResponse(result.accessToken());
     }
 
+    @SecurityRequirements
     @GetMapping("csrf")
     public CsrfToken csrf(CsrfToken csrfToken) {
         return csrfToken;

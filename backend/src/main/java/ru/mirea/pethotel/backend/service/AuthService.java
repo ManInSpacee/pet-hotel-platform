@@ -1,6 +1,7 @@
 package ru.mirea.pethotel.backend.service;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.authentication.AccountStatusException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -19,7 +20,7 @@ import java.time.Instant;
 public class AuthService {
 
     private final AuthenticationManager authenticationManager;
-    private final UserAccountService userAccountService;
+    private final AuditService audit;
     private final JwtService jwtService;
     private final RefreshSessionService refreshSessionService;
     private final LoginAttemptService loginAttemptService;
@@ -27,18 +28,19 @@ public class AuthService {
 
     AuthService(
             AuthenticationManager authenticationManager,
-            UserAccountService userAccountService,
+            AuditService audit,
             JwtService jwtService,
             RefreshSessionService refreshSessionService,
             LoginAttemptService loginAttemptService, UserAccountRepository userAccountRepo) {
         this.authenticationManager = authenticationManager;
-        this.userAccountService = userAccountService;
+        this.audit = audit;
         this.jwtService = jwtService;
         this.refreshSessionService = refreshSessionService;
         this.loginAttemptService = loginAttemptService;
         this.userAccountRepo = userAccountRepo;
     }
 
+    @Transactional
     public AuthResult login(String username, String rawPassword) {
 
         Authentication authentication;
@@ -54,10 +56,13 @@ public class AuthService {
         } catch (BadCredentialsException e) {
             loginAttemptService.recordFailure(user.getId());
             throw e;
+        } catch (AccountStatusException e) {
+            throw new BadCredentialsException("Не удалось выполнить вход");
         }
         loginAttemptService.recordSuccess(user.getId());
         String accessToken = jwtService.generateToken(authentication.getName());
         IssuedRefreshToken refreshToken = refreshSessionService.createSession(user);
+        audit.recordLogin(user);
         return new AuthResult(accessToken, refreshToken);
     }
 

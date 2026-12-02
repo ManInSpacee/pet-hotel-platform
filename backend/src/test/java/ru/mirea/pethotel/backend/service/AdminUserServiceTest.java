@@ -16,7 +16,7 @@ class AdminUserServiceTest {
     final UserAccountService accounts = mock(UserAccountService.class);
     final RefreshSessionService sessions = mock(RefreshSessionService.class);
     final PasswordEncoder encoder = mock(PasswordEncoder.class);
-    final AdminUserService service = new AdminUserService(users, accounts, sessions, new PasswordPolicy(), encoder);
+    final AdminUserService service = new AdminUserService(users, accounts, sessions, new PasswordPolicy(), encoder, mock(AuditService.class));
     final UUID id = UUID.randomUUID();
     final UserAccount user = new UserAccount("manager", "oldHash", UserRole.MANAGER, true, false);
 

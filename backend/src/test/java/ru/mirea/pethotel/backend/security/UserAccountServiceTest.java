@@ -4,6 +4,7 @@ package ru.mirea.pethotel.backend.security;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import ru.mirea.pethotel.backend.domain.entity.UserAccount;
@@ -16,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Transactional
 @SpringBootTest
+@ActiveProfiles("test")
 public class UserAccountServiceTest {
 
     @Autowired
@@ -25,11 +27,12 @@ public class UserAccountServiceTest {
 
     @Test
     void createUserAccountWithHash() {
-        UserAccount user = service.createUser("kliment", "hello", UserRole.ADMIN);
+        String password = "Integration-Only1!";
+        UserAccount user = service.createUser("integrationUser", password, UserRole.ADMIN);
         String passwordHash = user.getPasswordHash();
 
-        assertNotEquals("hello", passwordHash);
-        assertTrue(passwordEncoder.matches("hello", passwordHash));
+        assertNotEquals(password, passwordHash);
+        assertTrue(passwordEncoder.matches(password, passwordHash));
     }
 
 }

@@ -10,6 +10,9 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -65,6 +68,16 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(UserNameAlreadyExistsException.class)
     public ResponseEntity<ErrorResponse> handleUsernameExists(UserNameAlreadyExistsException e) {
         return respond(HttpStatus.CONFLICT, e.getMessage());
+    }
+
+    @ExceptionHandler({MissingServletRequestParameterException.class, MissingServletRequestPartException.class})
+    public ResponseEntity<ErrorResponse> handleMissingParameter() {
+        return respond(HttpStatus.BAD_REQUEST, "Отсутствует обязательный параметр или файл запроса");
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorResponse> handleOversizedFile() {
+        return respond(HttpStatus.CONTENT_TOO_LARGE, "Размер файла превышает 2 МБ");
     }
 
     @ExceptionHandler(Exception.class)

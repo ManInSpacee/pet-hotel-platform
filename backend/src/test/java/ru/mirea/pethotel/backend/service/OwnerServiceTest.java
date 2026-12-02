@@ -26,7 +26,7 @@ class OwnerServiceTest {
     private static final String PHONE = "+79991234567";
 
     private final OwnerRepository ownerRepo = mock(OwnerRepository.class);
-    private final OwnerService service = new OwnerService(ownerRepo, mock(BookingRepository.class));
+    private final OwnerService service = new OwnerService(ownerRepo, mock(BookingRepository.class), mock(AuditService.class));
 
     @Test
     void createsOwnerWithAvailableLoginAndPhone() {

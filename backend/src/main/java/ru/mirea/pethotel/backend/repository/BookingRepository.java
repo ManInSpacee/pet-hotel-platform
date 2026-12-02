@@ -11,10 +11,13 @@ import ru.mirea.pethotel.backend.domain.enums.BookingStatus;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface BookingRepository extends JpaRepository<Booking, UUID> {
     List<Booking> findByPetOwnerId(Long ownerId);
+
+    Optional<Booking> findByCode(String code);
 
     @Query("""
             select count(b) > 0

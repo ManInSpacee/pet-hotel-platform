@@ -22,9 +22,12 @@ public class EnclosureService {
     private final BookingRepository bookingRepo;
     private final EnclosureRepository enclosureRepo;
 
-    public EnclosureService(BookingRepository bookingRepo, EnclosureRepository enclosureRepo) {
+    private final AuditService audit;
+
+    public EnclosureService(BookingRepository bookingRepo, EnclosureRepository enclosureRepo, AuditService audit) {
         this.bookingRepo = bookingRepo;
         this.enclosureRepo = enclosureRepo;
+        this.audit = audit;
     }
 
     private void validateData(int enclosureNumber, EnclosureSize size) {
@@ -43,7 +46,9 @@ public class EnclosureService {
             throw new BusinessRuleException("Вольер с номером " + number + " уже существует");
         }
 
-        return enclosureRepo.save(new Enclosure(number, size));
+        var saved = enclosureRepo.save(new Enclosure(number, size));
+        audit.record("CREATE", "ENCLOSURE", saved.getId(), "Создан вольер");
+        return saved;
     }
 
     @Transactional
@@ -59,14 +64,18 @@ public class EnclosureService {
         enclosure.setSize(newSize);
 
 
-        return enclosureRepo.save(enclosure);
+        var saved = enclosureRepo.save(enclosure);
+        audit.record("UPDATE", "ENCLOSURE", enclosureId, "Изменён вольер");
+        return saved;
     }
 
     @Transactional
     public Enclosure changeActivity(Long id, Boolean active) {
         Enclosure enclosure = getById(id);
         enclosure.setActive(active);
-        return enclosureRepo.save(enclosure);
+        var saved = enclosureRepo.save(enclosure);
+        audit.record("CHANGE_ACTIVITY", "ENCLOSURE", id, active ? "Вольер включён" : "Вольер отключён");
+        return saved;
     }
 
     public void delete(Long enclosureId) {

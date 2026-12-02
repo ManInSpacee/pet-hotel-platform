@@ -18,15 +18,18 @@ public class UserAccountService {
     private final UserAccountRepository userAccountRepo;
     private final PasswordPolicy passwordPolicy;
     private final RefreshSessionService refreshSessionService;
+    private final AuditService audit;
 
-    public UserAccountService(PasswordEncoder passwordEncoder, UserAccountRepository userAccountRepo, PasswordPolicy passwordPolicy, RefreshSessionService refreshSessionService) {
+    public UserAccountService(PasswordEncoder passwordEncoder, UserAccountRepository userAccountRepo, PasswordPolicy passwordPolicy, RefreshSessionService refreshSessionService, AuditService audit) {
         this.passwordEncoder = passwordEncoder;
         this.userAccountRepo = userAccountRepo;
         this.passwordPolicy = passwordPolicy;
         this.refreshSessionService = refreshSessionService;
+        this.audit = audit;
 
     }
 
+    @Transactional
     public UserAccount createUser(String username, String rawPassword, UserRole role) {
         if (userAccountRepo.existsByUsername(username)) {
             throw new UserNameAlreadyExistsException("Имя пользователя " + username + " уже занято");
@@ -34,7 +37,9 @@ public class UserAccountService {
         passwordPolicy.validate(rawPassword);
         String passwordHash = passwordEncoder.encode(rawPassword);
         UserAccount user = new UserAccount(username, passwordHash, role, true, true);
-        return userAccountRepo.save(user);
+        UserAccount saved = userAccountRepo.save(user);
+        audit.record("CREATE", "USER", saved.getId(), "Создана учётная запись");
+        return saved;
 
     }
 
@@ -52,6 +57,7 @@ public class UserAccountService {
         user.setPasswordHash(passwordEncoder.encode(newPassword));
         user.setMustChangePassword(false);
         refreshSessionService.revokeAllSessions(user.getId());
+        audit.record("CHANGE_PASSWORD", "USER", user.getId(), "Изменён пароль");
     }
 
 }
